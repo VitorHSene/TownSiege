@@ -1,6 +1,6 @@
 # TownSiege
 
-A territory siege mod for Hytale, made in the first weeks of Early Access while I was learning the server API. Built on top of the SimpleClaims mod, which it needs to run.
+A territory siege mod for Hytale. Needs the SimpleClaims mod.
 
 ## How it works
 
