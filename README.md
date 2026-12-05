@@ -1,104 +1,29 @@
-# Siege System Lifecycle Documentation
+# TownSiege
 
-> **Note:** This Siege System **requires the SimpleClaims mod** to manage territories and ownership. Without it, territory claiming, ownership changes, and territory stealing during a siege will not function.
+A territory siege mod for Hytale, made in the first weeks of Early Access while I was learning the server API. Built on top of the SimpleClaims mod, which it needs to run.
 
-This document outlines the features, states, and validations of the **Siege System** implemented for territories, teams, and points management. The system is mostly complete and integrated with **Hytale**, with a few pending improvements (e.g., block protection for banners and proper banner blocks).
+## How it works
 
----
+- A player places the siege banner within 40 blocks of a claim owned by another party. That starts a siege: the placer's party attacks, the claim owner's party defends.
+- The siege lasts 24 minutes. Every 3 minutes the banner is active for 1 minute, and players within 40 blocks of it earn 10 points every 300 ticks.
+- A kill is worth 100 points.
+- When time runs out, the team with more points wins. If the attackers win, the claim goes to their party. A tie changes nothing.
+- While a siege is on, blocks near the banner can't be broken, except by defenders inside their own claim.
 
-## Hytale Integration Notes
+The banner is a placeholder for now (`Furniture_Temple_Light_Brazier`).
 
-- Most of the system is fully integrated with Hytale.
-- Pending improvements:
-  - Add **block break protection** to banner blocks.
-  - Replace placeholder banner blocks with proper Hytale banners.
+## Tests
 
----
+The siege rules (`Siege`, `SiegeManager`, `Team`) don't depend on Hytale, so they're covered by JUnit tests in `TownsSiegeTest`. Time comes from a `TimeProvider`, and the tests use a fake clock to move through banner windows and the end of the siege without waiting.
 
-## Siege Lifecycle
+```
+./gradlew test
+```
 
-| Action | Expected Result | Status |
-|--------|----------------|--------|
-| Starting a siege on a territory | Returns `true` | ✅ Done |
-| Starting a siege on an already sieged territory | Returns `false` | ✅ Done |
-| Ending a siege on a territory | Returns `true` | ✅ Done |
-| Ending a siege on a territory with no siege | Returns `false` | ✅ Done |
-| Getting a siege by territory ID | Returns non-null if active | ✅ Done |
-| Getting a siege by territory ID | Returns `null` if inactive | ✅ Done |
-| Checking if a territory is under siege | Returns `true/false` correctly | ✅ Done |
+## Build
 
----
+```
+./gradlew build
+```
 
-## Teams (Inside a Siege)
-
-| Action | Expected Result | Status |
-|--------|----------------|--------|
-| Adding a player to the attacker team | Succeeds | ✅ Done |
-| Adding a player to the defender team | Succeeds | ✅ Done |
-| Adding the same player to two teams | Fails | ✅ Done |
-| Checking if two players are on the same team | Returns `true/false` correctly | ✅ Done |
-| Checking if a player is in the siege | Returns `true/false` correctly | ✅ Done |
-
-> **Note:** Getting a player’s team is not needed in this system.
-
----
-
-## Points
-
-| Action | Expected Result | Status |
-|--------|----------------|--------|
-| Adding banner capture points | Increases team points | Hytale Integration |
-| Adding kill points | Increases team points | Hytale Integration |
-| Adding point to a team | Updates points correctly | ✅ Done |
-| Getting team total points | Returns correct value | ✅ Done |
-| Comparing two teams’ points | Returns correct winner | ✅ Done |
-
----
-
-## Timer & State
-
-| Action | Expected Result | Status |
-|--------|----------------|--------|
-| Starting the siege timer | Sets the start time | ✅ Done |
-| Siege reports expired | When duration exceeded | ✅ Done |
-| Siege reports not expired | Before duration | ✅ Done |
-| Setting banner active | Marks banner as active | ✅ Done |
-| Setting banner inactive | Marks banner as inactive | ✅ Done |
-| Checking banner state | Returns correct value | ✅ Done |
-
----
-
-## Outcome
-
-| Action | Expected Result | Status |
-|--------|----------------|--------|
-| Determining winner | Returns attacker team if attacker has more points | ✅ Done |
-| Determining winner | Returns defender team if defender has more points | ✅ Done |
-| Determining winner | Returns no winner on tie | ✅ Done |
-
----
-
-## Territory Effects
-
-| Action | Expected Result | Status |
-|--------|----------------|--------|
-| Setting territory owner | Updates owner correctly | ✅ Done |
-| Getting territory owner | Returns correct owner | ✅ Done |
-| Setting territory color | Updates color correctly | ✅ Done |
-| Setting territory tax rate | Updates tax rate correctly | ✅ Done |
-
----
-
-## Validation
-
-| Action | Expected Result | Status |
-|--------|----------------|--------|
-| Siege cannot start on invalid territory | Validation enforced | ✅ Done |
-| Banner cannot be placed if territory is already sieged | Validation enforced | ✅ Done |
-| Player cannot interact with siege if not in active siege | Validation enforced | ✅ Done |
-
----
-
-> **Status Legend:**  
-> ✅ Done – Fully implemented and verified  
-> ⚠️ Hytale Integration – Pending integration with Hytale-specific systems
+Compiling needs `libs/SimpleClaims.jar`. Put the jar from `build/libs` and SimpleClaims in the server's `mods` folder. `/siege info` shows the current siege.
